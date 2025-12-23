@@ -1,0 +1,736 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+void main() {
+  runApp(const DashboardApp());
+}
+
+class DashboardApp extends StatelessWidget {
+  const DashboardApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Prodify Dashboard',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6C5DD3)),
+        scaffoldBackgroundColor: const Color(0xFFF9FAFC),
+        textTheme: GoogleFonts.interTextTheme(),
+      ),
+      home: const BrowserWindow(child: DashboardScreen()),
+    );
+  }
+}
+
+class BrowserWindow extends StatelessWidget {
+  final Widget child;
+  const BrowserWindow({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFE0E5EC), // Background behind the window
+      body: Center(
+        child: Container(
+          width: 1400,
+          height: 900,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 20,
+                spreadRadius: 5,
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              const WindowTitleBar(),
+              Expanded(child: child),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class WindowTitleBar extends StatelessWidget {
+  const WindowTitleBar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(12),
+          topRight: Radius.circular(12),
+        ),
+        border: Border(bottom: BorderSide(color: Color(0xFFF0F0F0))),
+      ),
+      child: Row(
+        children: [
+          // Traffic Lights
+          Row(
+            children: [
+              _circle(const Color(0xFFFF5F57)),
+              const SizedBox(width: 8),
+              _circle(const Color(0xFFFFBD2E)),
+              const SizedBox(width: 8),
+              _circle(const Color(0xFF28C840)),
+            ],
+          ),
+          const SizedBox(width: 24),
+          // Navigation Icons
+          const Icon(Icons.arrow_back_ios_new_rounded, size: 16, color: Colors.grey),
+          const SizedBox(width: 16),
+          const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Colors.grey),
+          const SizedBox(width: 24),
+          // Sidebar Toggle Icon (Left side of URL bar)
+           const Icon(Icons.splitscreen_rounded, size: 18, color: Colors.black54),
+           const SizedBox(width: 24),
+
+          // Address Bar
+          Expanded(
+            child: Container(
+              height: 32,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF5F6F8),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.lock_rounded, size: 12, color: Colors.grey),
+                  const SizedBox(width: 8),
+                  Text(
+                    'app.prodify.com/5623800/home',
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      color: Colors.grey[700],
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                   const SizedBox(width: 8),
+                   const Icon(Icons.refresh_rounded, size: 14, color: Colors.grey),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 24),
+           // Right Actions
+          const Icon(Icons.ios_share_rounded, size: 18, color: Colors.black54),
+          const SizedBox(width: 16),
+          const Icon(Icons.add_rounded, size: 20, color: Colors.black54),
+          const SizedBox(width: 16),
+          const Icon(Icons.copy_all_rounded, size: 18, color: Colors.black54),
+        ],
+      ),
+    );
+  }
+
+  Widget _circle(Color color) {
+    return Container(
+      width: 12,
+      height: 12,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+      ),
+    );
+  }
+}
+
+class DashboardScreen extends StatelessWidget {
+  const DashboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const Sidebar(),
+        Expanded(
+          child: Container(
+            color: Colors.white,
+            child: Stack(
+              children: [
+                Positioned.fill(child: CustomPaint(painter: GridPainter())),
+                const DashboardBody(),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class Sidebar extends StatelessWidget {
+  const Sidebar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 260,
+      padding: const EdgeInsets.all(24),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(right: BorderSide(color: Color(0xFFF0F0F0))),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const CircleAvatar(
+                radius: 18,
+                backgroundImage: NetworkImage('https://i.pravatar.cc/150?img=5'),
+              ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Courtney Henry', style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: const Color(0xFF1A1D1F))),
+                  Text('Online', style: GoogleFonts.inter(fontSize: 12, color: Colors.grey)),
+                ],
+              ),
+              const Spacer(),
+              const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey, size: 20),
+            ],
+          ),
+          const SizedBox(height: 32),
+          _navItem(Icons.home_filled, 'Home', isSelected: true), // Filled for selected
+          _navItem(Icons.auto_awesome_outlined, 'Prodify AI'),
+          _navItem(Icons.check_circle_outlined, 'My tasks'),
+          _navItem(Icons.inbox_outlined, 'Inbox'),
+          _navItem(Icons.calendar_today_outlined, 'Calendar'),
+          _navItem(Icons.bar_chart_rounded, 'Reports & Analytics'),
+          const SizedBox(height: 32),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('My Projects', style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey)),
+              const Icon(Icons.add, size: 16, color: Color(0xFF6C5DD3)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _projectItem(Colors.purple, 'Product launch'),
+          _projectItem(Colors.blue, 'Team brainstorm'),
+          _projectItem(Colors.teal, 'Branding launch'),
+          const Spacer(),
+          _navItem(Icons.settings_outlined, 'Settings'),
+          const SizedBox(height: 16),
+          Container(
+             padding: const EdgeInsets.all(16),
+             decoration: BoxDecoration(
+               gradient: const LinearGradient(
+                 colors: [Color(0xFF6C5DD3), Color(0xFFA095E8)],
+                 begin: Alignment.topLeft,
+                 end: Alignment.bottomRight,
+               ),
+               borderRadius: BorderRadius.circular(16),
+             ),
+             child: Column(
+               crossAxisAlignment: CrossAxisAlignment.start,
+               children: [
+                 Row(
+                   children: [
+                     const Icon(Icons.star_rounded, color: Colors.white, size: 16),
+                     const SizedBox(width: 8),
+                     Text('prodify', style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                   ],
+                 ),
+                 const SizedBox(height: 8),
+                 Text(
+                   'New members will gain access to public Spaces...',
+                   style: GoogleFonts.inter(color: Colors.white.withOpacity(0.9), fontSize: 11, height: 1.4),
+                   maxLines: 2, overflow: TextOverflow.ellipsis,
+                 ),
+                 const SizedBox(height: 16),
+                 Container(
+                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                   child: Row(
+                     mainAxisSize: MainAxisSize.min,
+                     children: [
+                       const Icon(Icons.add, size: 14, color: Color(0xFF6C5DD3)),
+                       const SizedBox(width: 4),
+                       Text('Invite people', style: GoogleFonts.inter(color: const Color(0xFF6C5DD3), fontSize: 11, fontWeight: FontWeight.w600)),
+                     ],
+                   ),
+                 )
+               ],
+             ),
+           )
+        ],
+      ),
+    );
+  }
+
+  Widget _navItem(IconData icon, String label, {bool isSelected = false}) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: isSelected ? const Color(0xFFF4F7FE) : Colors.transparent,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+           Icon(icon, size: 20, color: isSelected ? const Color(0xFF6C5DD3) : const Color(0xFF6F767E)),
+          const SizedBox(width: 12),
+          Text(label, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500, color: isSelected ? const Color(0xFF1A1D1F) : const Color(0xFF6F767E))),
+        ],
+      ),
+    );
+  }
+  Widget _projectItem(Color color, String label) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          const SizedBox(width: 12),
+          Text(label, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500, color: const Color(0xFF6F767E))),
+        ],
+      ),
+    );
+  }
+}
+
+class DashboardBody extends StatelessWidget {
+  const DashboardBody({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Mon, July 7', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.grey[600])),
+          const SizedBox(height: 8),
+          Text('Hello, Courtney', style: GoogleFonts.inter(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.5, color: const Color(0xFF1A1D1F))),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Text('How can I help you today?', style: GoogleFonts.inter(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.5, color: const Color(0xFF8F95B2))), // Lighter purple/grey
+              const SizedBox(width: 24),
+              _actionButton('Ask AI', Icons.auto_awesome_rounded, isPrimary: true),
+              const SizedBox(width: 12),
+              _actionButton('Get tasks updates', null),
+              const SizedBox(width: 12),
+              _actionButton('Create workspace', null),
+               const SizedBox(width: 12),
+              _actionButton('Connect apps', null),
+            ],
+          ),
+          const SizedBox(height: 40),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Left Column (Tasks + Goals)
+              Expanded(
+                flex: 5,
+                child: Column(
+                  children: [
+                    const TiltedTaskCard(),
+                    const SizedBox(height: 32),
+                    _section(
+                      'My Goals',
+                      Column(
+                        children: [
+                          _goalItem('Check Emails and Messages', 'Product launch', 73, Colors.teal),
+                          _goalItem('Prepare a brief status update', 'Product launch', 11, Colors.orange),
+                          _goalItem('Update project documentation', 'Team brainstorm', 63, Colors.teal),
+                        ],
+                      ),
+                       icon: Icons.track_changes_outlined
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 32),
+              // Right Column (Projects + Calendar)
+              Expanded(
+                flex: 4,
+                child: Column(
+                  children: [
+                    _section(
+                      'Projects',
+                      Row(
+                        children: [
+                           Expanded(child: _createProjectCard()),
+                           const SizedBox(width: 16),
+                           Expanded(child:  Column(
+                             children: [
+                               _projectListCard(Colors.purple, 'Product launch', '8 tasks'),
+                               const SizedBox(height: 16),
+                               _projectListCard(Colors.blue, 'Team brainstorm', '2 tasks'),
+                             ],
+                           )),
+                        ],
+                      ),
+                       headerAction: 'Recents',
+                       icon: Icons.laptop_mac_rounded
+                    ),
+                    const SizedBox(height: 32),
+                    _section(
+                      'Calendar',
+                      const CalendarWidget(),
+                       headerAction: 'July',
+                       icon: Icons.calendar_today_rounded,
+                    ),
+                    const SizedBox(height: 32),
+                     _section(
+                      'Reminders',
+                      Column(
+                         crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                           Row(children: [Text('Today', style: GoogleFonts.inter(fontWeight: FontWeight.bold)), Container(margin:const EdgeInsets.only(left:8), padding:const EdgeInsets.symmetric(horizontal:6, vertical:2), decoration: BoxDecoration(color:Colors.grey[200], borderRadius: BorderRadius.circular(12)), child: Text('2', style:GoogleFonts.inter(fontSize:10))) ]),
+                           const SizedBox(height: 16),
+                           _reminderItem('Assess any new risks identified'),
+                           _reminderItem('Outline key points for tomorrow...'),
+                        ]
+                      ),
+                      icon: Icons.access_time_rounded
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _actionButton(String label, IconData? icon, {bool isPrimary = false}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      decoration: BoxDecoration(
+        color: isPrimary ? const Color(0xFF8E7CFD) : Colors.white, // Purple for AI
+        borderRadius: BorderRadius.circular(30),
+        border: isPrimary ? null : Border.all(color: Colors.grey.shade300),
+        boxShadow: isPrimary
+            ? [BoxShadow(color: const Color(0xFF8E7CFD).withOpacity(0.4), blurRadius: 10, offset: const Offset(0, 4))]
+            : null,
+      ),
+      child: Row(
+        children: [
+          if (icon != null) ...[Icon(icon, size: 16, color: Colors.white), const SizedBox(width: 8)],
+          Text(
+            label,
+            style: GoogleFonts.inter(
+              color: isPrimary ? Colors.white : const Color(0xFF1A1D1F),
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+  
+   Widget _section(String title, Widget content, {String? headerAction, IconData? icon}) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFF1F1F1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if(icon!=null) ...[Icon(icon, size: 18, color: const Color(0xFF6C5DD3)), const SizedBox(width: 8)],
+              Text(title, style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600)),
+              const Spacer(),
+              if (headerAction != null)
+                Row(children: [Text(headerAction, style: GoogleFonts.inter(color: Colors.grey, fontSize: 13)), const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: Colors.grey)]),
+            ],
+          ),
+          const SizedBox(height: 24),
+          content,
+        ],
+      ),
+    );
+  }
+   Widget _goalItem(String title, String subtitle, int percent, Color color) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Row(
+        children: [
+           Expanded(
+             child: Column(
+               crossAxisAlignment: CrossAxisAlignment.start,
+               children: [
+                 Text(title, style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 14)),
+                 const SizedBox(height: 4),
+                 Text('$subtitle • My Projects', style: GoogleFonts.inter(color: Colors.grey, fontSize: 12)),
+               ],
+             ),
+           ),
+           const SizedBox(width: 24),
+           SizedBox(
+             width: 60, 
+             child: LinearProgressIndicator(value: percent / 100, backgroundColor: Colors.grey[100], color: color, borderRadius: BorderRadius.circular(4), minHeight: 6)
+           ),
+           const SizedBox(width: 12),
+           Text('$percent%', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 13)),
+        ],
+      ),
+    );
+  }
+  
+    Widget _createProjectCard() {
+    return Container(
+      height: 100,
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade200, style: BorderStyle.none), 
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+             padding: const EdgeInsets.all(10),
+             decoration: BoxDecoration(
+               border: Border.all(color: Colors.grey.shade300, style: BorderStyle.solid), // Dashed mimic
+               borderRadius: BorderRadius.circular(12),
+             ),
+             child: const Icon(Icons.add, color: Color(0xFF6C5DD3)),
+          ),
+          const SizedBox(height: 12),
+          Text('Create new project', style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+  
+  Widget _projectListCard(Color color, String title, String tasks) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+          child: Icon(Icons.folder_rounded, color: color, size: 18),
+        ),
+        const SizedBox(width: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 13)),
+             Text(tasks, style: GoogleFonts.inter(color: Colors.grey, fontSize: 11)),
+          ],
+        )
+      ],
+    );
+  }
+  
+  Widget _reminderItem(String title) {
+     return Padding(
+       padding: const EdgeInsets.only(bottom: 12),
+       child: Row(children: [Text(title, style: GoogleFonts.inter(fontSize: 13)), const Spacer(), const Icon(Icons.notifications_none_rounded, size: 16, color: Colors.grey)]),
+     );
+  }
+
+}
+
+class TiltedTaskCard extends StatelessWidget {
+  const TiltedTaskCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Transform(
+      transform: Matrix4.identity()
+        ..setEntry(3, 2, 0.001) // Perspective
+        ..rotateX(-0.1) // Tilt back
+        ..rotateY(0.08) // Tilt right
+        ..rotateZ(-0.02), // Slight rotation
+      alignment: Alignment.center,
+      child: Container(
+        height: 400,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.15),
+              blurRadius: 30,
+              offset: const Offset(20, 30), // Shadow cast to simulate falling/floating
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.drag_indicator, size: 16, color: Colors.grey),
+                const SizedBox(width: 8),
+                const Icon(Icons.check_box_outlined, size: 18, color: Colors.grey),
+                const SizedBox(width: 8),
+                Text("My Tasks", style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 16)),
+                const Spacer(),
+                const Icon(Icons.add, size: 18),
+                const SizedBox(width: 12),
+                const Icon(Icons.open_in_full, size: 16),
+                const SizedBox(width: 12),
+                const Icon(Icons.more_horiz, size: 18),
+              ],
+            ),
+            const SizedBox(height: 24),
+            _taskItem('One-on-One Meeting', 'High', 'Today', Colors.red, isExpanded: true),
+            _taskItem('Send a summary email', 'Low', '3 days left', Colors.grey),
+             const SizedBox(height: 16),
+            Align(alignment: Alignment.centerLeft, child: Text('+ Add task', style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 13))),
+             const SizedBox(height: 16),
+            _taskItem('TO DO • 1 task', null, null, null, isGroup: true),
+            _taskItem('UPCOMING • 1 tasks', null, null, Colors.orange, isGroup: true),
+
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _taskItem(String title, String? priority, String? due, Color? color, {bool isExpanded = false, bool isGroup = false}) {
+     if(isGroup) {
+       return Container(
+         margin: const EdgeInsets.only(bottom: 12),
+         child: Row(
+           children: [
+             Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: Colors.grey),
+              const SizedBox(width: 4),
+             Container(
+               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+               decoration: BoxDecoration(color: (color ?? Colors.grey).withOpacity(0.1), borderRadius: BorderRadius.circular(4)),
+               child: Text(title.split('•')[0], style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 11, color: color ?? Colors.grey[700])),
+             ),
+             const SizedBox(width: 8),
+              Text('• ${title.split('•')[1]}', style: GoogleFonts.inter(fontSize: 12, color: Colors.grey)),
+           ],
+         ),
+       );
+     }
+  
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Color(0xFFF5F5F5))),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Icon(isExpanded ? Icons.keyboard_arrow_down_rounded : Icons.keyboard_arrow_right_rounded, color: Colors.grey),
+              const SizedBox(width: 8),
+              Container(width: 16, height: 16, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.grey.shade300))),
+              const SizedBox(width: 12),
+              Text(title, style: GoogleFonts.inter(fontWeight: FontWeight.w500, fontSize: 14)),
+              const Spacer(),
+              if (priority != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(color: color!.withOpacity(0.1), borderRadius: BorderRadius.circular(4)),
+                  child: Text(priority, style: GoogleFonts.inter(color: color, fontSize: 11, fontWeight: FontWeight.bold)),
+                ),
+               const SizedBox(width: 24),
+              if (due != null)
+                Text(due, style: GoogleFonts.inter(color: color ?? Colors.grey, fontSize: 12, fontWeight: FontWeight.w500)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class CalendarWidget extends StatelessWidget {
+  const CalendarWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (var day in ['Fri\n04', 'Sat\n05', 'Sun\n06', 'Mon\n07', 'Tue\n08', 'Wed\n09', 'Thu\n10'])
+              Column(
+                children: [
+                   Text(day.split('\n')[0], style: GoogleFonts.inter(fontSize: 11, color: Colors.grey)),
+                   const SizedBox(height: 8),
+                   Container(
+                     width: 32, height: 32,
+                     alignment: Alignment.center,
+                     decoration: BoxDecoration(
+                       color: day.contains('07') ? const Color(0xFF6C5DD3) : Colors.transparent,
+                        borderRadius: BorderRadius.circular(10)
+                     ),
+                     child: Text(day.split('\n')[1], style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.bold, color: day.contains('07') ? Colors.white : Colors.black)),
+                   )
+                ],
+              )
+          ],
+        ),
+        const SizedBox(height: 24),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: const Color(0xFFF6F7FB), borderRadius: BorderRadius.circular(16)),
+          child: Row(
+            children: [
+               Expanded(
+                 child: Column(
+                   crossAxisAlignment: CrossAxisAlignment.start,
+                   children: [
+                     Text('Meeting with VP', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14)),
+                     const SizedBox(height: 4),
+                     Text('Today • 10:00 - 11:00 am', style: GoogleFonts.inter(color: Colors.grey, fontSize: 12)),
+                     const SizedBox(height: 12),
+                     Row(children: [const Icon(Icons.video_camera_front, size: 14, color: Colors.grey), const SizedBox(width: 4), Text('Google Meet', style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500))])
+                   ],
+                 ),
+               ),
+               const CircleAvatar(radius: 12, backgroundImage: NetworkImage('https://i.pravatar.cc/150?img=10')),
+               const SizedBox(width: 4),
+               const CircleAvatar(radius: 12, backgroundImage: NetworkImage('https://i.pravatar.cc/150?img=12')),
+                const SizedBox(width: 4),
+               Container(width: 24, height: 24, alignment: Alignment.center, decoration: const BoxDecoration(color: Color(0xFF6C5DD3), shape: BoxShape.circle), child: Text('+2', style:GoogleFonts.inter(color:Colors.white, fontSize:10)))
+            ],
+          ),
+        )
+      ],
+    );
+  }
+}
+
+class GridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFEBEBEB) // More subtle grid
+      ..strokeWidth = 1;
+
+    const double gridSize = 40.0;
+
+    for (double x = 0; x < size.width; x += gridSize) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    }
+    for (double y = 0; y < size.height; y += gridSize) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}

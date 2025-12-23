@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "554273179580",
+    "project_id": "netflix-clone-ad6be",
+    "storage_bucket": "netflix-clone-ad6be.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:554273179580:android:663d2decc99491a7a84db9",
+        "android_client_info": {
+          "package_name": "com.example.arise"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDtpFwhlALY_3-_5iXpIvaN1jYNxFRyZas"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
